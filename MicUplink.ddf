@@ -1,0 +1,14 @@
+.OPTION EXPLICIT
+.Set CabinetNameTemplate=MicUplink-Unsigned.cab
+.Set DiskDirectoryTemplate=dist
+.Set RptFileName=obj\cab.rpt
+.Set InfFileName=obj\cab.inf
+.Set Cabinet=ON
+.Set Compress=ON
+.Set CompressionType=MSZIP
+.Set MaxDiskSize=0
+.Set DestinationDir=MicUplink
+package\MicUplink.sys
+package\MicUplink.inf
+package\micuplink.cat
+package\MicUplink.pdb

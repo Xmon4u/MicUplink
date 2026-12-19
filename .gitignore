@@ -17,3 +17,20 @@ classes/
 dex/
 .env
 .venv/
+
+# Local SDK, dependencies, build intermediates and private driver packages
+/deps/
+/wdk/
+/obj/
+/package/
+/qrdeps/
+*.nupkg
+*.obj
+*.pdb
+*.sys
+*.cat
+*.cab
+*.pfx
+*.key
+*.pem
+*.dmp

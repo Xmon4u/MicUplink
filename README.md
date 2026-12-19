@@ -6,7 +6,11 @@ Record voiceovers on your PC using your Android phone as a wireless microphone. 
 
 **Developed by [XMON4U](https://github.com/Xmon4u)** · [Latest release](https://github.com/Xmon4u/MicUplink/releases/latest) · [Report an issue](https://github.com/Xmon4u/MicUplink/issues)
 
-## Download
+> [!IMPORTANT]
+> **Experimental driver source · driver-dev**
+> The Windows virtual microphone is unsigned and has not been tested in Discord or NVIDIA Broadcast. The downloads below provide the stable WAV recorder. See [driver development and test results](DRIVER.md).
+
+## Stable recorder downloads
 
 | Device | Choose a download |
 | --- | --- |
@@ -20,6 +24,8 @@ Use Wi-Fi or USB tethering for narration, podcasts and YouTube movie recaps. Pai
 ## Recordings and credit
 
 New files start at MicUplink Record 001.wav and follow the highest remaining number. Play last also recognizes legacy Take files.
+
+The Windows driver sources in [driver/](driver/) are covered by the [Microsoft Public License](driver/LICENSE). The following terms apply to the MicUplink app.
 
 Use and modify MicUplink for free. Keep visible credit to XMON4U and include the [MicUplink Attribution License](LICENSE) with copies. This is a custom license. Recordings require no credit.
 
