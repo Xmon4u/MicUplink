@@ -1,0 +1,6 @@
+numpy
+pillow
+cryptography
+pyinstaller
+sounddevice==0.5.6
+qrcode==8.3.1
