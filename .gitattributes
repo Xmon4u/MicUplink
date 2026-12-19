@@ -1,0 +1,4 @@
+*.cmd text eol=crlf
+*.ddf text eol=crlf
+*.inf binary
+.gitignore text eol=lf

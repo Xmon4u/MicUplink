@@ -55,7 +55,7 @@ if __name__=='__main__':
  recordings.mkdir(parents=True,exist_ok=True)
  events=queue.Queue();lock=threading.Lock();stop=threading.Event();stop.set()
  live=False;writer=None;last=None;peak=-90;db=0;limited=False;start=0;count=0;part=0
- monitor=Monitor()
+ monitor=Monitor();bridge=Monitor()
  paused=False
  prefs=folder/'settings.json'
  try:
@@ -83,6 +83,7 @@ if __name__=='__main__':
       if not live:
        store(ip,key);events.put("Live");live=True
       block,p,limit=gain.apply(data,db,cut,lowcut)
+      bridge.push(block)
       if not playing:monitor.push(block)
       peak=max(peak-1.4,p);limited=limit
       with lock:
@@ -128,7 +129,19 @@ if __name__=='__main__':
  place(26,79,panel(410,202,24,ink))
  dot=cv.create_oval(u(49),u(104),u(57),u(112),fill=grey,width=0)
  status=txt(66,107,'OFFLINE',12,grey,'w',True)
- txt(412,107,'48 kHz   /   Mono',13,grey,'e')
+ route=txt(412,107,'Recorder',13,grey,'e')
+ def route_mic(enabled):
+  bridge.close()
+  if not enabled:
+   cv.itemconfig(route,text='Recorder',fill=grey);return
+  try:
+   targets=[idx for name,idx in outputs().items() if 'micuplink' in name.lower()]
+   if len(targets)!=1:raise RuntimeError('MicUplink driver required')
+   bridge.start(targets[0],40,100)
+   cv.itemconfig(route,text='Virtual mic on',fill='#7EE4B6')
+  except Exception:
+   cv.itemconfig(route,text='Mic unavailable',fill='#FFBA71')
+ route_mic(options.get('virtualMic',True))
  clock=txt(231,156,'00:00.0',40,'#FFFFFF','center',True)
  bars=[cv.create_line(u(52+i*5.6),u(217),u(52+i*5.6),u(218),width=max(2,u(3)),fill=grey,capstyle='round') for i in range(65)]
  meter=txt(231,254,'— dBFS',12,grey,'center',True)
@@ -249,12 +262,15 @@ if __name__=='__main__':
    tk.Checkbutton(d,text=t,variable=var,font=font(15,True),bg=paper,fg=ink,activebackground=paper,selectcolor='white',bd=0,cursor='hand2').pack(anchor='w',pady=u(4))
   line('Audio settings',21,4,ink)
   hp=tk.BooleanVar(value=lowcut);mon=tk.BooleanVar(value=monitor.stream is not None)
+  vm=tk.BooleanVar(value=options.get('virtualMic',True))
+  switch('MicUplink virtual microphone',vm)
+  line('Send live audio even when Record is off.')
   switch('Low cut  ·  80 Hz',hp)
   line('Reduce low rumble in your recording.')
   tk.Frame(d,bg='#DCDCD6',height=1).pack(fill='x',pady=u(10))
   switch('Live monitoring',mon)
   line('Use headphones to prevent feedback.')
-  try:devices=outputs()
+  try:devices={k:v for k,v in outputs().items() if 'micuplink' not in k.lower()}
   except Exception:devices={}
   device=tk.StringVar(value=options.get('device',''))
   if device.get() not in devices:device.set(next((n for n in devices if 'headphone' in n.lower() or 'realtek(r)' in n.lower()),next(iter(devices),'')))
@@ -274,6 +290,8 @@ if __name__=='__main__':
      monitor.start(devices[device.get()],ms,vol.get())
     else:monitor.close()
     lowcut=hp.get()
+    options['virtualMic']=vm.get()
+    if vm.get()!=(bridge.stream is not None):route_mic(vm.get())
     options.update(device=device.get(),delay=ms,vol=vol.get())
     saveprefs()
     d.destroy()
@@ -309,7 +327,7 @@ if __name__=='__main__':
  listen=action(26,444,198,44,'Play last',lambda:pause() if writer else play(),[silver,'#FFD5C9'])
  action(238,444,198,44,'Recordings',lambda:os.startfile(recordings),[silver])
  credit=txt(231,518,'by XMON4U',13,dim,'center',True)
- cv.tag_bind(credit,'<Button-1>',lambda e:messagebox.showinfo('MicUplink  1.0.1','Developed by XMON4U\n48 kHz · 16-bit PCM · Mono\n\nP  —  Pause / Resume\nSpace  —  Record / Stop\n←   →  —  Input gain\n\n'+str(recordings)))
+ cv.tag_bind(credit,'<Button-1>',lambda e:messagebox.showinfo('MicUplink  1.1 dev','Developed by XMON4U\n48 kHz · 16-bit PCM · Mono\n\nP  —  Pause / Resume\nSpace  —  Record / Stop\n←   →  —  Input gain\n\n'+str(recordings)))
  root.bind('<space>',lambda e:record() if e.widget==root else None)
  root.bind('<Key-p>',lambda e:pause() if e.widget==root else None)
  history=[0]*65;state='Offline'
@@ -342,7 +360,7 @@ if __name__=='__main__':
   root.after(65,tick)
  def close():
   stop.set();finish();stopplay()
-  try:monitor.close();saveprefs()
+  try:bridge.close();monitor.close();saveprefs()
   finally:root.destroy()
  root.protocol('WM_DELETE_WINDOW',close);tick()
  if ip and key:root.after(350,connect)
